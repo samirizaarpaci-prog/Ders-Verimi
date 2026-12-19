@@ -1,0 +1,11 @@
+APK: out/Ders-Verimi-1.0.0-deneme.apk
+Performing Streamed Install
+Success
+Sayaçta ekran açık tutuluyor: evet
+Sayaçta parlaklık kısık: evet
+Sayaç bitince ekran kendi ayarına döndü: evet
+Sayaç bitince parlaklık geri geldi: evet
+Çökme: yok
+Sayfa hatası: yok
+Web hatası: yok
+Sonuç: GEÇTİ
