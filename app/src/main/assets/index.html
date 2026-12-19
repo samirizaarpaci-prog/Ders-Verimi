@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F3F5FA">
+<title>Ders Verimi</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body data-tema="gunduz">
+
+<div class="kabuk">
+  <section class="sayfa" id="sayfa-ders" aria-label="Ders"></section>
+  <section class="sayfa" id="sayfa-kayitlar" aria-label="Kayıtlar" hidden></section>
+  <section class="sayfa" id="sayfa-takvim" aria-label="Takvim" hidden></section>
+  <section class="sayfa" id="sayfa-ayarlar" aria-label="Ayarlar" hidden></section>
+</div>
+
+<nav class="sekmeler" id="sekmeler" role="tablist" aria-label="Sekmeler"></nav>
+
+<!-- Tam ekran sayfalar: kayıt kartı formu, kart ayrıntısı, haftalık değerlendirme, nasıl çalışır -->
+<section class="tabaka" id="tabaka" role="dialog" aria-modal="true" hidden></section>
+
+<!-- Sayaç: ekran kararır; bitirmek için basılı tutulur -->
+<section class="karanlik" id="karanlik" aria-label="Sayaç" hidden></section>
+
+<div class="diyalog-perde" id="diyalog" hidden></div>
+<div class="tost" id="tost" role="status" aria-live="polite"></div>
+
+<script src="cekirdek.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
