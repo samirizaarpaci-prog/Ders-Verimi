@@ -1,0 +1,82 @@
+--------- beginning of main
+01-01 17:12:55.266  3392  3392 I olye.dersverimi: Late-enabling -Xcheck:jni
+01-01 17:12:55.353  3392  3392 I olye.dersverimi: Using CollectorTypeCC GC.
+01-01 17:12:55.354  3392  3392 W olye.dersverimi: Unexpected CPU variant for x86: x86_64.
+01-01 17:12:55.354  3392  3392 W olye.dersverimi: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 17:12:55.903  3392  3392 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+01-01 17:12:55.904  3392  3392 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+01-01 17:12:55.959  3392  3392 W ziparchive: Unable to open '/data/app/~~2QeeqGb2WWgNf9iMjddMUg==/com.sraatolye.dersverimi-zxdDmFwqQyrypeZp4TAGbQ==/base.dm': No such file or directory
+01-01 17:12:55.959  3392  3392 W ziparchive: Unable to open '/data/app/~~2QeeqGb2WWgNf9iMjddMUg==/com.sraatolye.dersverimi-zxdDmFwqQyrypeZp4TAGbQ==/base.dm': No such file or directory
+01-01 17:12:55.962  3392  3392 D nativeloader: Configuring clns-6 for other apk /data/app/~~2QeeqGb2WWgNf9iMjddMUg==/com.sraatolye.dersverimi-zxdDmFwqQyrypeZp4TAGbQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~2QeeqGb2WWgNf9iMjddMUg==/com.sraatolye.dersverimi-zxdDmFwqQyrypeZp4TAGbQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.sraatolye.dersverimi
+01-01 17:12:56.085  3392  3392 V GraphicsEnvironment: Currently set values for:
+01-01 17:12:56.085  3392  3392 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+01-01 17:12:56.085  3392  3392 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+01-01 17:12:56.098  3392  3392 V GraphicsEnvironment: ANGLE GameManagerService for com.sraatolye.dersverimi: false
+01-01 17:12:56.098  3392  3392 V GraphicsEnvironment: com.sraatolye.dersverimi is not listed in per-application setting
+01-01 17:12:56.098  3392  3392 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+01-01 17:12:56.190  3392  3464 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-01 17:12:56.190  3392  3464 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-01 17:12:56.199  3392  3464 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-01 17:12:56.306  3392  3392 I WebViewFactory: Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+01-01 17:12:56.314  3392  3392 W ziparchive: Unable to open '/data/app/~~qblQ6kKpC3m-JoEEUrYxug==/com.google.android.trichromelibrary_567263637-onYI9GPRhz9R1JZ73403fw==/TrichromeLibrary.dm': No such file or directory
+01-01 17:12:56.314  3392  3392 W ziparchive: Unable to open '/data/app/~~qblQ6kKpC3m-JoEEUrYxug==/com.google.android.trichromelibrary_567263637-onYI9GPRhz9R1JZ73403fw==/TrichromeLibrary.dm': No such file or directory
+01-01 17:12:56.315  3392  3392 W olye.dersverimi: Entry not found
+01-01 17:12:56.316  3392  3392 D nativeloader: Configuring clns-7 for other apk /data/app/~~qblQ6kKpC3m-JoEEUrYxug==/com.google.android.trichromelibrary_567263637-onYI9GPRhz9R1JZ73403fw==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~Tu8W6E-E0aKvMu4bly1e7g==/com.google.android.webview-eu1esxKX38bfDUGxelOQJQ==/lib/x86_64:/data/app/~~Tu8W6E-E0aKvMu4bly1e7g==/com.google.android.webview-eu1esxKX38bfDUGxelOQJQ==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~qblQ6kKpC3m-JoEEUrYxug==/com.google.android.trichromelibrary_567263637-onYI9GPRhz9R1JZ73403fw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+01-01 17:12:56.320  3392  3392 D nativeloader: Configuring clns-8 for other apk /data/app/~~Tu8W6E-E0aKvMu4bly1e7g==/com.google.android.webview-eu1esxKX38bfDUGxelOQJQ==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~Tu8W6E-E0aKvMu4bly1e7g==/com.google.android.webview-eu1esxKX38bfDUGxelOQJQ==/lib/x86_64:/data/app/~~Tu8W6E-E0aKvMu4bly1e7g==/com.google.android.webview-eu1esxKX38bfDUGxelOQJQ==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~qblQ6kKpC3m-JoEEUrYxug==/com.google.android.trichromelibrary_567263637-onYI9GPRhz9R1JZ73403fw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+01-01 17:12:56.361  3392  3392 W olye.dersverimi: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+01-01 17:12:56.361  3392  3392 W olye.dersverimi: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+01-01 17:12:56.361  3392  3392 W olye.dersverimi: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+01-01 17:12:56.361  3392  3392 W olye.dersverimi: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-01 17:12:56.361  3392  3392 W olye.dersverimi: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+01-01 17:12:56.432  3392  3392 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+01-01 17:12:56.465  3392  3487 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.sraatolye.dersverimi/app_webview/variations_seed_new"
+01-01 17:12:56.465  3392  3487 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.sraatolye.dersverimi/app_webview/variations_seed"
+01-01 17:12:56.465  3392  3487 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+01-01 17:12:56.473  3392  3392 I cr_LibraryLoader: Successfully loaded native library
+01-01 17:12:56.475  3392  3392 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+01-01 17:12:56.564  3392  3392 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10192; state: ENABLED
+01-01 17:12:57.395  3392  3504 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+01-01 17:12:57.892  3392  3392 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10192; state: ENABLED
+01-01 17:12:57.895  3392  3392 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10192; state: ENABLED
+01-01 17:12:58.130  3392  3392 D AutofillManager: Fill dialog is enabled:false, hints=[]
+01-01 17:12:58.390  3392  3392 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+01-01 17:12:58.390  3392  3567 W cr_media: BLUETOOTH_CONNECT permission is missing.
+01-01 17:12:58.397  3392  3392 W OpenGLRenderer: Unknown dataspace 0
+01-01 17:12:58.400  3392  3567 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+01-01 17:12:58.529  3392  3392 D CompatibilityChangeReporter: Compat change id reported: 193247900; UID 10192; state: ENABLED
+01-01 17:12:58.663  3392  3463 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-01 17:12:58.676  3392  3463 I Gralloc4: mapper 4.x is not supported
+01-01 17:12:59.152  3392  3448 I OpenGLRenderer: Davey! duration=794ms; Flags=1, FrameTimelineVsyncId=5026, IntendedVsync=47192350888, Vsync=47342350882, InputEventId=0, HandleInputStart=47357426696, AnimationStart=47357430221, PerformTraversalsStart=47358689370, DrawStart=47561100975, FrameDeadline=47209017554, FrameInterval=47356773516, FrameStartTime=16666666, SyncQueued=47810624997, SyncStart=47811830836, IssueDrawCommandsStart=47893436959, SwapBuffers=47920353799, FrameCompleted=47987836780, DequeueBufferDuration=2754, QueueBufferDuration=1535149, GpuCompleted=47987777071, SwapBuffersCompleted=47987836780, DisplayPresentTime=0, CommandSubmissionCompleted=47920353799, 
+01-01 17:12:59.530  3392  3392 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+01-01 17:12:59.568  3392  3425 I OpenGLRenderer: Davey! duration=1026ms; Flags=0, FrameTimelineVsyncId=5056, IntendedVsync=47375684214, Vsync=48375684174, InputEventId=0, HandleInputStart=48389246394, AnimationStart=48389249899, PerformTraversalsStart=48389340113, DrawStart=48390082255, FrameDeadline=48009017522, FrameInterval=48376910715, FrameStartTime=16666666, SyncQueued=48390369281, SyncStart=48390388439, IssueDrawCommandsStart=48390472113, SwapBuffers=48390607054, FrameCompleted=48402194502, DequeueBufferDuration=3916, QueueBufferDuration=858494, GpuCompleted=48402137548, SwapBuffersCompleted=48402194502, DisplayPresentTime=0, CommandSubmissionCompleted=48390607054, 
+01-01 17:13:04.352  3392  3463 D EGL_emulation: app_time_stats: avg=369.20ms min=4.39ms max=3880.17ms count=14
+01-01 17:13:04.365  3392  3763 I OpenGLRenderer: Davey! duration=3840ms; Flags=0, FrameTimelineVsyncId=5403, IntendedVsync=49359017468, Vsync=49359017468, InputEventId=0, HandleInputStart=49359615335, AnimationStart=49359616697, PerformTraversalsStart=49363583856, DrawStart=49364275993, FrameDeadline=49375684134, FrameInterval=49359609166, FrameStartTime=16666666, SyncQueued=49364559824, SyncStart=49364572263, IssueDrawCommandsStart=49364613564, SwapBuffers=53126229069, FrameCompleted=53199365720, DequeueBufferDuration=3405, QueueBufferDuration=448746, GpuCompleted=53198549719, SwapBuffersCompleted=53199365720, DisplayPresentTime=72904454231884001, CommandSubmissionCompleted=53126229069, 
+01-01 17:13:12.442  3392  3463 D EGL_emulation: app_time_stats: avg=8089.77ms min=8089.77ms max=8089.77ms count=1
+01-01 17:13:18.891  3392  3463 D EGL_emulation: app_time_stats: avg=1612.08ms min=76.83ms max=6078.79ms count=4
+01-01 17:13:23.187  3392  3463 D EGL_emulation: app_time_stats: avg=1067.12ms min=35.09ms max=3793.12ms count=4
+01-01 17:13:25.236  3392  3463 D EGL_emulation: app_time_stats: avg=682.94ms min=77.52ms max=1841.37ms count=3
+01-01 17:13:28.792  3392  3463 D EGL_emulation: app_time_stats: avg=886.55ms min=33.19ms max=3139.14ms count=4
+01-01 17:13:33.364  3392  3463 D EGL_emulation: app_time_stats: avg=914.50ms min=66.25ms max=3924.01ms count=5
+01-01 17:13:37.089  3392  3463 D EGL_emulation: app_time_stats: avg=928.04ms min=23.18ms max=3030.37ms count=4
+01-01 17:13:41.172  3392  5690 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+01-01 17:13:41.676  3392  3448 I OpenGLRenderer: Davey! duration=718ms; Flags=0, FrameTimelineVsyncId=6615, IntendedVsync=89609015858, Vsync=89975682510, InputEventId=0, HandleInputStart=89990896415, AnimationStart=89990899790, PerformTraversalsStart=90010020119, DrawStart=90013437241, FrameDeadline=89992349176, FrameInterval=89988927903, FrameStartTime=16666666, SyncQueued=90013721182, SyncStart=90013854270, IssueDrawCommandsStart=90013886848, SwapBuffers=90307801175, FrameCompleted=90328021176, DequeueBufferDuration=4156, QueueBufferDuration=5765978, GpuCompleted=90327833487, SwapBuffersCompleted=90328021176, DisplayPresentTime=0, CommandSubmissionCompleted=90307801175, 
+01-01 17:13:42.198  3392  3463 D EGL_emulation: app_time_stats: avg=203.05ms min=25.20ms max=367.98ms count=7
+01-01 17:13:43.427  3392  3463 D EGL_emulation: app_time_stats: avg=245.68ms min=146.04ms max=310.94ms count=5
+01-01 17:13:44.430  3392  3463 D EGL_emulation: app_time_stats: avg=250.78ms min=246.16ms max=258.01ms count=4
+01-01 17:13:45.444  3392  3463 D EGL_emulation: app_time_stats: avg=253.04ms min=242.71ms max=259.61ms count=4
+01-01 17:13:46.678  3392  3463 D EGL_emulation: app_time_stats: avg=246.68ms min=211.18ms max=284.49ms count=5
+01-01 17:13:47.688  3392  3463 D EGL_emulation: app_time_stats: avg=252.53ms min=240.85ms max=263.19ms count=4
+01-01 17:13:48.930  3392  3463 D EGL_emulation: app_time_stats: avg=248.38ms min=239.65ms max=251.86ms count=5
+01-01 17:13:49.933  3392  3463 D EGL_emulation: app_time_stats: avg=124.89ms min=26.28ms max=257.33ms count=8
+01-01 17:13:51.182  3392  3463 D EGL_emulation: app_time_stats: avg=249.81ms min=139.22ms max=366.60ms count=5
+01-01 17:13:52.196  3392  3463 D EGL_emulation: app_time_stats: avg=253.27ms min=235.42ms max=265.32ms count=4
+01-01 17:13:53.211  3392  3463 D EGL_emulation: app_time_stats: avg=144.89ms min=29.94ms max=255.98ms count=7
+01-01 17:13:54.424  3392  3463 D EGL_emulation: app_time_stats: avg=242.50ms min=213.78ms max=272.16ms count=5
+01-01 17:13:55.427  3392  3463 D EGL_emulation: app_time_stats: avg=250.90ms min=247.23ms max=254.68ms count=4
+01-01 17:13:56.676  3392  3463 D EGL_emulation: app_time_stats: avg=249.75ms min=248.29ms max=252.24ms count=5
+01-01 17:13:57.676  3392  3463 D EGL_emulation: app_time_stats: avg=164.30ms min=21.38ms max=251.21ms count=6
+01-01 17:14:02.530  3392  3463 D EGL_emulation: app_time_stats: avg=620.00ms min=26.38ms max=3827.16ms count=7
+01-01 17:14:04.557  3392  3463 D EGL_emulation: app_time_stats: avg=675.56ms min=68.88ms max=1843.21ms count=3
+01-01 17:14:06.610  3392  3463 D EGL_emulation: app_time_stats: avg=256.60ms min=31.48ms max=1613.02ms count=8
+01-01 17:14:10.414  3392  3463 D EGL_emulation: app_time_stats: avg=950.90ms min=47.57ms max=3549.98ms count=4
+01-01 17:14:13.704  3392  3463 D EGL_emulation: app_time_stats: avg=822.31ms min=85.80ms max=2932.99ms count=4
