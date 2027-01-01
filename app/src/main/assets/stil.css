@@ -342,26 +342,26 @@ textarea.girdi{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospac
 .metin-sayfa .kaynak a{word-break:break-all}
 
 /* ───── Karanlık sayaç ───── */
-.karanlik{position:fixed;inset:0;z-index:60;background:#000;color:rgba(255,255,255,.26);display:flex;flex-direction:column;align-items:center;text-align:center;-webkit-user-select:none;user-select:none;touch-action:manipulation;padding:28px 20px 30px}
+.karanlik{position:fixed;inset:0;z-index:60;background:#171b22;color:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;text-align:center;-webkit-user-select:none;user-select:none;touch-action:manipulation;padding:28px 20px 30px}
 .karanlik .k-ust{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;transition:color .4s}
-.karanlik .k-tur{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.24)}
-.karanlik[data-tur="sinama"] .k-tur{color:rgba(251,191,92,.34)}
-.karanlik .k-ders{font-size:17px;color:rgba(255,255,255,.3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.karanlik .k-tur{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.karanlik[data-tur="sinama"] .k-tur{color:rgba(251,191,92,.75)}
+.karanlik .k-ders{font-size:17px;color:rgba(255,255,255,.7);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .karanlik .k-orta{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%}
-.karanlik .k-sayac{font-size:clamp(64px,22vw,104px);font-weight:250;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.2);transition:color .5s}
-.karanlik .k-alt{font-size:16px;color:rgba(255,255,255,.22);font-variant-numeric:tabular-nums;transition:color .5s}
-.karanlik .k-hedef{font-size:15px;font-weight:650;color:rgba(122,224,160,.42);transition:color .5s}
-.karanlik[data-durum="mola"] .k-sayac{color:rgba(170,190,255,.3)}
-.karanlik.parla .k-sayac{color:rgba(255,255,255,.78)}
+.karanlik .k-sayac{font-size:clamp(64px,22vw,104px);font-weight:250;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.75);transition:color .5s}
+.karanlik .k-alt{font-size:16px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums;transition:color .5s}
+.karanlik .k-hedef{font-size:15px;font-weight:650;color:rgba(122,224,160,.8);transition:color .5s}
+.karanlik[data-durum="mola"] .k-sayac{color:rgba(170,190,255,.8)}
+.karanlik.parla .k-sayac{color:rgba(255,255,255,.95)}
 .karanlik.parla .k-alt,.karanlik.parla .k-ders{color:rgba(255,255,255,.6)}
-.karanlik.parla .k-hedef{color:rgba(122,224,160,.85)}
+.karanlik.parla .k-hedef{color:rgba(122,224,160,1)}
 .karanlik .k-dugmeler{display:flex;gap:12px;width:100%;max-width:420px}
-.k-btn{position:relative;flex:1;overflow:hidden;min-height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.4);font-size:15px;font-weight:650;text-align:center}
+.k-btn{position:relative;flex:1;overflow:hidden;min-height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.8);font-size:15px;font-weight:650;text-align:center}
 .k-btn:active{background:rgba(255,255,255,.06)}
 .k-btn span{position:relative}
 .k-btn .dolum{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.16)}
 .k-btn.basili .dolum{width:100%;transition:width 1.2s linear}
-.karanlik .k-ipucu{font-size:13px;color:rgba(255,255,255,.18);margin-top:14px;min-height:18px}
+.karanlik .k-ipucu{font-size:13px;color:rgba(255,255,255,.5);margin-top:14px;min-height:18px}
 
 /* ───── Diyalog ───── */
 .diyalog-perde{position:fixed;inset:0;z-index:80;background:rgba(6,10,22,.52);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;transition:opacity .2s}
@@ -386,3 +386,19 @@ textarea.girdi{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospac
 
 @media (max-height:660px){ .daire{width:min(58vw,230px);height:min(58vw,230px)} .d-ust{font-size:26px} }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+
+/* İstatistikler */
+.ist-cipler{margin-bottom:10px}
+.ist-sira{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid rgba(127,127,127,.18)}
+.ist-sira span{font-size:14px;font-weight:700}
+.ist-sira b{font-size:16px;font-variant-numeric:tabular-nums;text-align:right}
+.ist-sira small{grid-column:1/-1;font-size:13px;color:var(--yazi2)}
+.ist-sira em{grid-column:1/-1;font-style:normal;font-size:13.5px;font-weight:700}
+.ist-sira em.art{color:var(--iyi)}
+.ist-sira em.az{color:var(--dikkat)}
+.ist-sira em.notr{color:var(--yazi3);font-weight:600}
+.ist-cubuk{display:flex;align-items:flex-end;gap:3px}
+.ist-cubuk div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.ist-cubuk i{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:var(--vurgu)}
+.ist-cubuk small{font-size:9.5px;color:var(--yazi2);white-space:nowrap}
+.ist-cubuk span{font-size:10px;color:var(--yazi3);margin-top:4px;white-space:nowrap}

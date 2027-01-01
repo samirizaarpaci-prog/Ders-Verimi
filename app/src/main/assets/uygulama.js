@@ -11,11 +11,17 @@
   const A = window.DersAndroid || null;
   const $ = s => document.querySelector(s);
   const BITIR_MS = 1200; // Bitir'e bu kadar basılı tutulunca sayaç durur
-  const PARLAKLIK = '0.04'; // karanlık ekranda ekran parlaklığı (0–1)
+  const PARLAKLIK = '0.25'; // sayaç ekranında ekran parlaklığı (0–1)
 
   // ───────────── Yenilikler ─────────────
   // Yeni sürümde listenin başına bir kayıt eklenir; sürüm app/build.gradle'daki surumAdi ve README ile aynı olmalıdır.
   const YENILIKLER = [
+    { v: '1.1.0', items: [
+      '<b>İstatistikler:</b> Ders sekmesindeki düğmeden açılır. Süre, miktar ve verim; dünle, geçen haftayla, geçen haftanın günlük ortalamasıyla ve geçen ayla karşılaştırılır.',
+      'Her dersin istatistiği ayrıca görülür. Son 14 gün ve son 8 hafta grafikleri eklendi.',
+      'Sayaç açıkken ekran artık kapkara olmuyor: süre ve düğmeler rahat okunur.',
+      'Hedefler kaldırıldı (günlük süre ve saatlik miktar hedefi, başarı bandı, haftalık değerlendirme). Daire artık bugünü dünle karşılaştırır. Kayıtların aynen duruyor.',
+    ] },
     { v: '1.0.0', items: [
       'İlk sürüm: daireye dokun, sayaç başlasın ve ekran kararsın. Mola verebilirsin; molalar süreye sayılmaz. Bitince <b>Bitir</b>\'e basılı tut.',
       '<b>Kart:</b> sayaç durunca ders, konu, miktar (sayfa, soru…) ve başarıyı (doğru / toplam) yazarsın. Bilgiler sonradan eklenir ya da değiştirilir. İstersen süreyi elle de girersin.',
@@ -146,7 +152,7 @@
     });
   }
   function bugunSayilanSn() { return C.sayilanSn(C.gunToplamlari(veri.kayitlar)[bugun()], veri.ayar); }
-  function degerlendirmeHazir() { return C.haftaHazirMi(veri.hedef, bugun()); }
+  function gunSayilanSn(g) { return C.sayilanSn(C.gunToplamlari(veri.kayitlar)[g], veri.ayar); }
   function harf(ad) { return esc((String(ad).trim()[0] || '?').toLocaleUpperCase('tr')); }
 
   // ───────────── Görünüm ─────────────
@@ -176,10 +182,9 @@
 
   function ciz() {
     temaUygula();
-    const hazir = degerlendirmeHazir();
     $('#sekmeler').innerHTML = SEKMELER.map(s =>
       '<button class="sekme" role="tab" data-eylem="sekme" data-sekme="' + s.ad + '" aria-selected="' + (s.ad === sekme) + '">' +
-      '<span class="ikon-kap">' + IKON[s.ikon] + (s.ad === 'ders' && hazir ? '<i class="nokta" aria-label="Değerlendirme hazır"></i>' : '') + '</span>' +
+      '<span class="ikon-kap">' + IKON[s.ikon] + '</span>' +
       '<span>' + s.yazi + '</span></button>').join('');
     for (const s of SEKMELER) $('#sayfa-' + s.ad).hidden = s.ad !== sekme;
     ({ ders: cizDers, kayitlar: cizKayitlar, takvim: cizTakvim, ayarlar: cizAyarlar })[sekme]();
@@ -195,19 +200,13 @@
     const g = bugun();
     if (hazirlik && hazirlik.tur === 'sinama' && !kayitBul(hazirlik.kayitId)) hazirlik = null;
     if (hazirlik && hazirlik.tur === 'calisma' && hazirlik.dersId && !dersBul(hazirlik.dersId)) hazirlik = null;
-    const d = C.haftaDegerlendir(veri, g);
     const bugunSn = bugunSayilanSn();
-    const hedefSn = veri.hedef.sureDk * 60;
-    const tamam = bugunSn >= hedefSn;
-    const oran = Math.min(1, bugunSn / hedefSn);
+    const dunSn = gunSayilanSn(C.gunKaydir(g, -1));
+    const tamam = dunSn > 0 && bugunSn > dunSn;
+    const oran = dunSn > 0 ? Math.min(1, bugunSn / dunSn) : bugunSn > 0 ? 1 : 0;
     const sinamaKarti = hazirlik && hazirlik.tur === 'sinama' ? kayitBul(hazirlik.kayitId) : null;
     let h = ustBaslik('Ders Verimi', esc(C.tarihYazisi(g, { gunAdi: true })), true);
 
-    if (d.hazir) {
-      h += '<button class="bant" data-eylem="degerlendirme-ac"><span class="ikon">' + IKON.grafik + '</span>' +
-        '<span class="metin"><b>Haftalık değerlendirme hazır</b><small>' + esc(C.aralikYazisi(d.bas, d.son)) + ' · öneriye bak, yeni haftayı başlat</small></span>' +
-        '<span class="kucuk-btn dolu">Gör</span></button>';
-    }
     if (sinamaKarti) {
       const ad = [dersAdi(sinamaKarti.dersId), sinamaKarti.konu].filter(Boolean).join(' · ') || 'Kart';
       h += '<div class="hazirlik sinama"><span>Sınama: <b>' + esc(ad) + '</b></span><button class="ikon-btn" data-eylem="hazirlik-kaldir" aria-label="Sınamadan vazgeç">' + IKON.kapat + '</button></div>';
@@ -216,50 +215,26 @@
     }
 
     const tur = sinamaKarti ? 'sinama' : 'calisma';
-    const altYazi = tamam ? 'Hedef tamam ✓' : 'Bugün ' + Math.floor(bugunSn / 60) + ' / ' + veri.hedef.sureDk + ' dk';
-    const alt2 = tamam ? 'Bugün ' + C.sureYazisi(bugunSn, true) : '';
+    const altYazi = 'Bugün ' + C.sureYazisi(bugunSn, true);
+    const alt2 = 'Dün ' + C.sureYazisi(dunSn, true);
     h += '<div class="daire" id="daire" data-eylem="basla" data-tur="' + tur + '" data-tamam="' + (tamam ? 1 : 0) + '" role="button" tabindex="0" aria-label="' + (sinamaKarti ? 'Sınamayı başlat' : 'Çalışmayı başlat') + '">' +
       '<svg class="halka" viewBox="0 0 240 240" aria-hidden="true"><circle class="halka-iz" cx="120" cy="120" r="114"/>' +
       '<circle class="halka-yay" cx="120" cy="120" r="114" pathLength="100" transform="rotate(-90 120 120)" style="stroke-dashoffset:' + (100 - oran * 100).toFixed(2) + (oran > 0 ? '' : ';opacity:0') + '"/></svg>' +
       '<div class="top"></div><div class="daire-yazi"><span class="d-ust">' + (sinamaKarti ? 'Sına' : 'Başla') + '</span>' +
       '<span class="d-alt">' + esc(altYazi) + '</span>' + (alt2 ? '<span class="d-alt2">' + esc(alt2) + '</span>' : '') + '</div></div>';
-    h += '<p class="daire-ipucu">' + (tamam ? 'Günlük hedef tamam. İstersen yine de devam et.' : 'Daireye dokun: sayaç başlar, ekran kararır.') + '</p>';
+    h += '<p class="daire-ipucu">' + (tamam ? 'Dünü geçtin: +' + esc(C.sureYazisi(bugunSn - dunSn, true)) : 'Daireye dokun: sayaç başlar, ekran sönükleşir.') + '</p>';
     h += '<div class="dugmeler orta"><button class="btn hafif" data-eylem="elle-gir">' + IKON.kalem + (sinamaKarti ? 'Sonucu elle yaz' : 'Elle süre gir') + '</button></div>';
 
-    h += haftaBolumu(d, g);
+    h += '<div class="dugmeler"><button class="btn ikincil genis" data-eylem="istatistik">' + IKON.grafik + 'İstatistikler</button></div>';
     if (!veri.kayitlar.length) {
       h += '<section class="bolum"><div class="bolum-bas"><h2>Nasıl kullanılır?</h2></div><div class="kart"><ol class="adimlar">' +
-        '<li><span class="no">1</span><span>Daireye dokun; sayaç başlar, ekran kararır. Saati görmek için ekrana dokun.</span></li>' +
+        '<li><span class="no">1</span><span>Daireye dokun; sayaç başlar, ekran sönükleşir. Süre ekranda görünür.</span></li>' +
         '<li><span class="no">2</span><span>Bitince <b>Bitir</b>\'e basılı tut. Çıkan kartta ders, konu, miktar ve başarıyı yaz; boş bırakıp sonra da doldurabilirsin.</span></li>' +
         '<li><span class="no">3</span><span>Kartı sonra <b>Sına</b> ile sına; süresi ve sonucu aynı karta yazılır.</span></li>' +
-        '<li><span class="no">4</span><span>7 günde bir süre ve miktar için öneri gelir. Uymak zorunda değilsin.</span></li>' +
+        '<li><span class="no">4</span><span><b>İstatistikler</b>\'de artışını izle.</span></li>' +
         '</ol></div></section>';
     }
     $('#sayfa-ders').innerHTML = h;
-  }
-
-  function haftaBolumu(d, g) {
-    const gunNo = Math.min(7, C.haftaninGunu(veri.hedef, g));
-    const ust = d.hazir ? 'değerlendirme hazır' : gunNo + '. gün · ' + C.aralikYazisi(d.bas, d.son);
-    let h = '<section class="bolum"><div class="bolum-bas"><h2>Bu hafta</h2><span>' + esc(ust) + '</span></div><div class="kart hafta-kart">';
-    h += '<div class="hedef-satir"><span class="etiket">Süre</span><b>Günde ' + esc(C.dkYazisi(veri.hedef.sureDk, true)) + '</b><small>' + d.sure.tamamGun + ' gün tamam</small></div>';
-    h += '<div class="gun-noktalari" aria-label="Haftanın günleri">' + d.gunler.map(x => {
-      const gelecek = x.gun > g, simdi = x.gun === g;
-      const kismi = !x.tamam && x.sn > 0;
-      const cls = [x.tamam ? 'tamam' : kismi ? 'kismi' : '', simdi ? 'bugun' : '', gelecek ? 'gelecek' : ''].join(' ');
-      const o = kismi ? ' style="--oran:' + Math.round(Math.min(1, x.sn / (veri.hedef.sureDk * 60)) * 100) + '%"' : '';
-      return '<div class="' + cls + '"' + o + ' title="' + esc(C.tarihYazisi(x.gun)) + '"><i></i><span>' + C.GUN_IKI[C.haftaGunu(x.gun)] + '</span></div>';
-    }).join('') + '</div>';
-    const m = d.miktar;
-    const mAlt = m.olculenGun ? 'ortanca saatte ' + oranYazisi(m.ortanca) + ' · ' + m.tamamGun + ' gün tuttu' : 'bu hafta ölçülmedi';
-    h += '<div class="hedef-satir"><span class="etiket">Miktar</span><b>Saatte ' + veri.hedef.miktar + ' ' + esc(veri.ayar.miktar.birim) + '</b><small>' + esc(mAlt) + '</small></div>';
-    const b = d.basari.yuzde;
-    let bCls = '', bAlt = 'bant %' + veri.ayar.basari.alt + '–' + veri.ayar.basari.ust;
-    if (b != null && b < veri.ayar.basari.alt) { bCls = ' uyari-renk'; bAlt = 'bandın altında'; }
-    else if (b != null && b > veri.ayar.basari.ust) { bCls = ' uyari-renk'; bAlt = 'sorular kolay olabilir'; }
-    else if (b != null) bCls = ' iyi-renk';
-    h += '<div class="hedef-satir' + bCls + '"><span class="etiket">Başarı</span><b>' + (b == null ? '—' : '%' + Math.round(b)) + '</b><small>' + esc(b == null ? 'sınama yok · ' + bAlt : bAlt) + '</small></div>';
-    return h + '</div></section>';
   }
 
   // ───────────── Kayıtlar sekmesi ─────────────
@@ -368,10 +343,8 @@
       if (!x) return '<span class="bosluk"></span>';
       const gv = t[x];
       const sn = C.sayilanSn(gv, veri.ayar);
-      const hedef = C.gununHedefi(veri.hedefGecmis, x);
-      const tamam = sn > 0 && hedef && sn >= hedef.sureDk * 60;
       if (sn > 0) { ayGun++; aySn += sn; }
-      const cls = ['gun', tamam ? 'tamam' : sn > 0 ? 'kismi' : '', gv && gv.sinamalar.length ? 'sinama-var' : '', x === g ? 'bugun' : '', x === takvimGun ? 'secili' : '', x > g ? 'gelecek' : ''].join(' ');
+      const cls = ['gun', sn > 0 ? 'kismi' : '', gv && gv.sinamalar.length ? 'sinama-var' : '', x === g ? 'bugun' : '', x === takvimGun ? 'secili' : '', x > g ? 'gelecek' : ''].join(' ');
       return '<button class="' + cls + '" data-eylem="gun-sec" data-gun="' + x + '" aria-label="' + esc(C.tarihYazisi(x) + (sn ? ', ' + C.sureYazisi(sn) : '')) + '">' +
         '<span class="g-no">' + C.gunTarihi(x).getDate() + '</span><span class="g-sure">' + gunSuresiYazisi(sn) + '</span></button>';
     }).join('');
@@ -382,7 +355,7 @@
       '<div class="ay-ozet">' + (ayGun ? ayGun + ' gün · ' + esc(C.sureYazisi(aySn)) : 'Bu ay çalışma yok') + '</div>' +
       '<div class="gun-adlari">' + C.GUN_KISA.map(x => '<span>' + x + '</span>').join('') + '</div>' +
       '<div class="izgara">' + izgara + '</div>' +
-      '<div class="takvim-aciklama"><span><i class="a-tamam"></i>hedef tamam</span><span><i class="a-kismi"></i>çalışıldı</span><span><i class="a-sinama"></i>sınama</span></div></div>';
+      '<div class="takvim-aciklama"><span><i class="a-kismi"></i>çalışıldı</span><span><i class="a-sinama"></i>sınama</span></div></div>';
     h += gunAyrintisi(takvimGun, t);
     $('#sayfa-takvim').innerHTML = h;
   }
@@ -390,9 +363,7 @@
   function gunAyrintisi(gun, t) {
     const gv = t[gun];
     const sn = C.sayilanSn(gv, veri.ayar);
-    const hedef = C.gununHedefi(veri.hedefGecmis, gun);
     let ust = sn ? C.sureYazisi(sn, true) : '';
-    if (sn && hedef) ust += sn >= hedef.sureDk * 60 ? ' · hedef tamam' : ' · hedef ' + hedef.sureDk + ' dk';
     let h = '<section class="bolum"><div class="bolum-bas"><h2>' + esc(C.tarihYazisi(gun, { gunAdi: true, bugun: bugun() })) + '</h2><span>' + esc(ust) + '</span></div>';
     if (!gv) return h + '<div class="bos-kutu">Bu gün çalışma yok.</div></section>';
     const kalemler = [];
@@ -418,36 +389,6 @@
   }
 
   // ───────────── Ayarlar sekmesi ─────────────
-  const SURE_AYARLARI = [
-    { yol: 'sure.baslangicDk', ad: 'Başlangıç süresi', not: 'İlk hedef. Basamak inerken bunun altına inilmez.', birim: 'dk' },
-    { yol: 'sure.esikDk', ad: 'Eşik', not: 'Hedef bu süreye kadar küçük, sonra büyük adımla artar.', birim: 'dk', adim: 5 },
-    { yol: 'sure.artisAltDk', ad: 'Eşiğe kadar artış', birim: 'dk' },
-    { yol: 'sure.artisUstDk', ad: 'Eşikten sonra artış', birim: 'dk' },
-    { yol: 'sure.artirGun', ad: 'Artırmak için gereken gün', not: '7 günün en az bu kadarında günlük hedef tamamlanmalı.', birim: 'gün' },
-    { yol: 'sure.inGun', ad: 'Basamak inmek için en çok', not: 'En çok bu kadar gün tamamlandıysa bir basamak inilir; arada aynı kalınır.', birim: 'gün' },
-  ];
-  const MIKTAR_AYARLARI = [
-    { yol: 'miktar.artisYuzde', ad: 'Artış', not: 'Öneri bu oranda artar (30 → 33).', birim: '%', once: true },
-    { yol: 'miktar.artirGun', ad: 'Artırmak için gereken gün', not: '7 günün en az bu kadarında saatlik miktar hedefi tutmalı.', birim: 'gün' },
-    { yol: 'miktar.platoHafta', ad: 'Plato', not: 'Miktar ölçüldüğü hâlde bu kadar değerlendirme üst üste artmazsa süreyi artırmak önerilir.', birim: 'hafta' },
-  ];
-  const BASARI_AYARLARI = [
-    { yol: 'basari.alt', ad: 'Alt sınır', not: 'İlk sınamaların başarısı bunun altındaysa miktar artırılmaz.', birim: '%', once: true },
-    { yol: 'basari.ust', ad: 'Üst sınır', not: 'Bunun üstündeyse sorular kolay olabilir.', birim: '%', once: true },
-  ];
-
-  function degerYazisi(v, birim, once) { return once ? birim + v : v + ' ' + birim; }
-  function adimci(eylem, yol, yazi, azDis, cokDis) {
-    return '<div class="adimci"><button class="a-btn" data-eylem="' + eylem + '" data-yol="' + yol + '" data-fark="-1" aria-label="Azalt"' + (azDis ? ' disabled' : '') + '>−</button>' +
-      '<button class="deger" data-eylem="' + eylem + '-yaz" data-yol="' + yol + '">' + esc(yazi) + '</button>' +
-      '<button class="a-btn" data-eylem="' + eylem + '" data-yol="' + yol + '" data-fark="1" aria-label="Artır"' + (cokDis ? ' disabled' : '') + '>+</button></div>';
-  }
-  function sayiSirasi(t) {
-    const v = C.ayarOku(veri.ayar, t.yol);
-    const s = C.AYAR_SINIRLARI[t.yol];
-    return '<div class="ayar-sira"><span class="metin"><b>' + esc(t.ad) + '</b>' + (t.not ? '<small>' + esc(t.not) + '</small>' : '') + '</span>' +
-      adimci('ayar', t.yol, degerYazisi(v, t.birim, t.once), v <= s[0], v >= s[1]) + '</div>';
-  }
   function anahtarSirasi(yol, ad, not) {
     const v = C.ayarOku(veri.ayar, yol);
     return '<label class="ayar-sira"><span class="metin"><b>' + esc(ad) + '</b>' + (not ? '<small>' + esc(not) + '</small>' : '') + '</span>' +
@@ -455,37 +396,18 @@
   }
 
   function cizAyarlar() {
-    const a = veri.ayar, hd = veri.hedef;
-    let h = ustBaslik('Ayarlar', 'Konuştuğumuz sayılar; hepsi değişebilir');
-    h += '<section class="bolum"><div class="bolum-bas"><h2>Süre hedefi</h2></div><div class="ayar-kutu">' +
-      '<div class="ayar-sira"><span class="metin"><b>Günlük hedef</b><small>Şu anki hedef. Değiştirirsen hafta bugünden yeniden başlar.</small></span>' +
-      adimci('hedef', 'sureDk', hd.sureDk + ' dk', hd.sureDk <= 1, false) + '</div>' +
-      SURE_AYARLARI.map(sayiSirasi).join('') +
-      anahtarSirasi('sure.zorlukHesaba', 'Zorluk puanını hesaba kat', 'Tamamlanan günlerde "zor" işaretli çalışmalar çoğunluktaysa süre artmaz.') +
+    const a = veri.ayar;
+    let h = ustBaslik('Ayarlar', 'Sayaç, görünüm ve kayıtlar');
+    h += '<section class="bolum"><div class="bolum-bas"><h2>Sayaç</h2></div><div class="ayar-kutu">' +
       anahtarSirasi('sure.sinamaSayilsin', 'Sınama süresi de sayılsın', 'Sınamaya ayırdığın süre de günlük süreye eklenir.') +
-      anahtarSirasi('sure.hedefTitret', 'Hedef dolunca titret', 'Sayaç açıkken günlük hedefe ulaşınca telefon bir kez titrer.') +
-      '</div><p class="ayar-not">Öneri: ' + esc(C.dkYazisi(a.sure.esikDk)) + 'ya kadar +' + a.sure.artisAltDk + ' dk, sonra +' + a.sure.artisUstDk + ' dk. ' +
-      a.sure.artirGun + '–7 gün artır, ' + (a.sure.inGun + 1) + '–' + (a.sure.artirGun - 1) + ' gün aynı kal, 0–' + a.sure.inGun + ' gün bir basamak in.</p></section>';
-    const bl = birimler();
-    h += '<section class="bolum"><div class="bolum-bas"><h2>Miktar hedefi</h2></div><div class="ayar-kutu">' +
-      '<div class="ayar-sira dikey"><span class="metin"><b>Birim</b><small>Yalnızca bu birimle yazılan çalışmalar miktar hedefine sayılır.</small></span>' +
-      '<input id="ayar-birim" class="girdi" value="' + esc(a.miktar.birim) + '" maxlength="30" autocomplete="off" enterkeyhint="done">' +
-      '<div class="cipler">' + bl.map(b => '<button class="cip" data-eylem="ayar-birim-cip" data-deger="' + esc(b) + '" aria-pressed="' + C.birimAyni(b, a.miktar.birim) + '"><span>' + esc(b) + '</span></button>').join('') + '</div></div>' +
-      '<div class="ayar-sira"><span class="metin"><b>Saatlik hedef</b><small>Bir saatte yapılacak miktar. Değiştirirsen hafta bugünden yeniden başlar.</small></span>' +
-      adimci('hedef', 'miktar', hd.miktar + ' ' + a.miktar.birim, hd.miktar <= 1, false) + '</div>' +
-      MIKTAR_AYARLARI.map(sayiSirasi).join('') + '</div></section>';
-    h += '<section class="bolum"><div class="bolum-bas"><h2>Başarı bandı</h2><span>%' + a.basari.alt + '–' + a.basari.ust + '</span></div><div class="ayar-kutu">' +
-      BASARI_AYARLARI.map(sayiSirasi).join('') + '</div></section>';
-    h += '<section class="bolum"><div class="bolum-bas"><h2>Değerlendirme</h2></div><div class="ayar-kutu">' +
-      anahtarSirasi('tekSeferde', 'Bir seferde tek şeyi artır', 'Süre ve miktar aynı hafta artabiliyorsa yalnızca biri önerilir (sırayla).') +
-      '<button class="ayar-sira" data-eylem="nasil"><span class="metin"><b>Nasıl çalışır?</b><small>Kurallar ve dayandığı bilimsel çalışmalar</small></span>' + IKON.ileri + '</button></div></section>';
+      '<button class="ayar-sira" data-eylem="nasil"><span class="metin"><b>Nasıl çalışır?</b><small>İstatistikler nasıl hesaplanır, kaynaklar</small></span>' + IKON.ileri + '</button></div></section>';
     h += '<section class="bolum"><div class="bolum-bas"><h2>Görünüm</h2></div><div class="segment">' +
       [['sistem', 'Telefona göre'], ['gunduz', 'Gündüz'], ['gece', 'Gece']].map(x =>
         '<button data-eylem="tema" data-deger="' + x[0] + '" aria-pressed="' + (a.tema === x[0]) + '">' + x[1] + '</button>').join('') + '</div></section>';
     h += '<section class="bolum"><div class="bolum-bas"><h2>Kayıtlar</h2></div><div class="ayar-kutu">' +
       '<button class="ayar-sira" data-eylem="yedek-paylas"><span class="metin"><b>Yedeği paylaş</b><small>Bütün kayıtlar bir yazı olarak paylaşılır (ör. kendine WhatsApp\'tan gönder).</small></span>' + IKON.ileri + '</button>' +
       '<button class="ayar-sira" data-eylem="yedek-yukle"><span class="metin"><b>Yedekten geri yükle</b><small>Paylaştığın yedek yazısını yapıştır.</small></span>' + IKON.ileri + '</button>' +
-      '<button class="ayar-sira tehlikeli" data-eylem="hepsini-sil"><span class="metin"><b>Bütün kayıtları sil</b><small>Dersler, kartlar ve değerlendirmeler silinir; ayarlar kalır.</small></span></button></div>' +
+      '<button class="ayar-sira tehlikeli" data-eylem="hepsini-sil"><span class="metin"><b>Bütün kayıtları sil</b><small>Dersler ve kartlar silinir; ayarlar kalır.</small></span></button></div>' +
       '<p class="ayar-not">Kayıtlar yalnızca bu telefonda tutulur. Uygulamanın internet izni yoktur.</p></section>';
     h += '<section class="bolum"><div class="bolum-bas"><h2>Hakkında</h2></div><div class="ayar-kutu">' +
       '<button class="ayar-sira" data-eylem="yenilikler"><span class="metin"><b>Yenilikler</b><small>Bu sürümde neler var</small></span>' + IKON.ileri + '</button></div>' +
@@ -528,7 +450,7 @@
     }
     const ayni = sonCizilenTabaka === t;
     const eskiKaydirma = ayni && el.querySelector('.t-govde') ? el.querySelector('.t-govde').scrollTop : 0;
-    const r = ({ form: formSayfasi, sinamaForm: sinamaFormSayfasi, kart: kartSayfasi, degerlendirme: degerlendirmeSayfasi, nasil: nasilSayfasi })[t.tur](t);
+    const r = ({ form: formSayfasi, sinamaForm: sinamaFormSayfasi, kart: kartSayfasi, istatistik: istatistikSayfasi, nasil: nasilSayfasi })[t.tur](t);
     if (!r) { tabakalar.pop(); cizTabaka(); return; }
     el.innerHTML = '<div class="t-ust"><button class="ikon-btn" data-eylem="tabaka-kapat" aria-label="Geri">' + IKON.geri + '</button><h2>' + r.baslik + '</h2>' + (r.sag || '') + '</div>' +
       '<div class="t-govde">' + r.govde + '</div>' + (r.alt ? '<div class="t-alt">' + r.alt + '</div>' : '');
@@ -800,97 +722,70 @@
     tost('Kart silindi.', { ad: 'Geri al', f: () => { veri.kayitlar.splice(Math.min(i, veri.kayitlar.length), 0, k); kaydet(); ciz(); } });
   }
 
-  // ── Haftalık değerlendirme ──
-  function kararRozeti(karar) {
-    if (karar === 'artir') return '<span class="rozet iyi">Artabilir</span>';
-    if (karar === 'in') return '<span class="rozet sinandi">Bir basamak in</span>';
-    if (karar === 'veri-yok') return '<span class="rozet">Ölçülmedi</span>';
-    return '<span class="rozet vurgu">Aynı kal</span>';
+  // ── İstatistikler ──
+  function farkYazisi(simdi, once, yaz, veriVar) {
+    if (!veriVar) return '<em class="notr">karşılaştırılacak kayıt yok</em>';
+    const f = C.fark(simdi, once);
+    if (Math.abs(f.fark) < 1e-9) return '<em class="notr">aynı</em>';
+    const art = f.fark > 0;
+    return '<em class="' + (art ? 'art' : 'az') + '">' + (art ? '▲ +' : '▼ −') + esc(yaz(Math.abs(f.fark))) +
+      (f.yuzde != null ? ' (%' + Math.abs(f.yuzde) + (art ? ' fazla' : ' az') + ')' : '') + '</em>';
   }
-  function degerlendirmeSayfasi(t) {
-    const g = bugun();
-    const d = C.haftaDegerlendir(veri, g);
-    if (!d.hazir) return null;
-    const a = veri.ayar;
-    if (t.yeniSure == null) {
-      const ilk = C.ilkDegerler(d);
-      t.yeniSure = ilk.sureDk;
-      t.yeniMiktar = ilk.miktar;
-    }
-    const s = d.sure, m = d.miktar, b = d.basari;
-    let h = '<p class="deg-bas">' + esc(C.aralikYazisi(d.bas, d.son)) + ' · Bunlar öneridir; uymak zorunda değilsin, başka değer de yazabilirsin.</p>';
 
-    // Süre
-    const enCok = Math.max(s.hedefDk * 60, ...d.gunler.map(x => x.sn), 1);
-    h += '<div class="deg-bolum"><h3>' + IKON.saat.replace('<svg', '<svg width="20" height="20"') + 'Süre' + kararRozeti(s.karar) + '</h3>';
-    h += '<div class="gun-cubuk">' + d.gunler.map(x => '<div class="' + (x.tamam ? 'tamam' : '') + '" title="' + esc(C.tarihYazisi(x.gun) + ': ' + C.sureYazisi(x.sn)) + '">' +
-      '<i style="height:' + Math.max(4, Math.round((x.sn / enCok) * 56)) + 'px"></i><span>' + C.GUN_IKI[C.haftaGunu(x.gun)] + '</span></div>').join('') + '</div>';
-    h += '<p>Günlük hedef ' + esc(C.dkYazisi(s.hedefDk)) + '. 7 günün ' + C.gununde(s.tamamGun) + ' tamamladın.</p>';
-    if (s.calisilanGun) h += '<p class="ikincil">Çalıştığın günlerde ortalama ' + esc(C.dkYazisi(s.ortalamaDk)) + (s.kanitDk > s.hedefDk ? '; ' + a.sure.artirGun + ' gün en az ' + esc(C.dkYazisi(s.kanitDk)) + ' çalıştın' : '') + '.</p>';
-    let sc;
-    if (s.karar === 'artir') sc = 'En az ' + a.sure.artirGun + ' gün tamamladın: hedefi ' + C.sureEk(s.oneriDk * 60, 'e') + ' çıkarabilirsin.';
-    else if (s.karar === 'in') sc = 'En çok ' + a.sure.inGun + ' gün tamamladın: bir basamak inip ' + C.sureEk(s.oneriDk * 60, 'e') + ' dönmen önerilir. Yük hafifleyince yeniden çıkarsın.';
-    else if (s.sebep === 'zor') sc = 'Yeterli gün tamamladın ama çalışmaların çoğu zor geldi: bu hafta aynı kalman önerilir.';
-    else if (s.sebep === 'en-alt') sc = 'En alt seviyedesin: aynı kal. Kısa da olsa her gün oturmaya çalış.';
-    else sc = (a.sure.inGun + 1) + '–' + (a.sure.artirGun - 1) + ' gün tamamlandı: aynı kalman önerilir.';
-    h += '<p>' + esc(sc) + '</p>';
-    h += '<div class="deg-yeni"><span class="etiket">Yeni günlük hedef</span>' + adimci('deg', 'sure', t.yeniSure + ' dk', t.yeniSure <= 1, false) + '</div>';
-    const su = C.sureUyarisi(d, t.yeniSure, a);
-    if (su) h += '<div class="deg-not uyari">' + esc(su) + '</div>';
-    if (d.ikisi && a.tekSeferde && d.onerilen === 'miktar' && t.yeniSure === s.hedefDk) {
-      h += '<div class="deg-not">Süre de artabilir (' + esc(C.dkYazisi(s.oneriDk)) + '). Bir seferde tek şey için bu hafta miktar önerildi. <button class="bag-btn" data-eylem="deg-ikisi" data-ne="sure">Süreyi de artır</button></div>';
-    }
-    h += '</div>';
-
-    // Miktar
-    h += '<div class="deg-bolum"><h3>' + IKON.grafik.replace('<svg', '<svg width="20" height="20"') + 'Miktar' + kararRozeti(m.karar) + '</h3>';
-    let mc;
-    if (m.karar === 'veri-yok') mc = 'Bu hafta "' + m.birim + '" birimiyle miktar yazılmadı; miktar hedefi değerlendirilemedi. Birimi Ayarlar\'dan değiştirebilirsin.';
-    else {
-      h += '<p>Hedef saatte ' + m.hedef + ' ' + esc(m.birim) + '. ' + m.olculenGun + ' günde ölçüldü, ' + m.tamamGun + ' gün tuttu (ortanca saatte ' + esc(oranYazisi(m.ortanca)) + ').</p>';
-      if (m.karar === 'artir') mc = 'Başarı da bantta: saatte ' + m.oneri + ' ' + m.birim + ' yapabilirsin.' + (m.kolay ? ' Başarı %' + a.basari.ust + '\'ın üstünde: sorular kolay olabilir, biraz zorlaştır.' : '');
-      else if (m.sebep === 'basari-dusuk') mc = 'Başarı bandın altında: miktarı artırma. Konuyu tekrar et ya da süreyi artır.';
-      else if (m.sebep === 'basari-yok') mc = 'Hedef tuttu ama bu hafta sınama yok. Miktarı artırmadan önce başarını ölç.';
-      else mc = 'Artırmak için ' + a.miktar.artirGun + ' gün gerekir: aynı kalman önerilir.';
-    }
-    h += '<p>' + esc(mc) + '</p>';
-    h += '<div class="deg-yeni"><span class="etiket">Yeni saatlik hedef</span>' + adimci('deg', 'miktar', t.yeniMiktar + ' ' + m.birim, t.yeniMiktar <= 1, false) + '</div>';
-    const mu = C.miktarUyarisi(d, t.yeniMiktar, a);
-    if (mu) h += '<div class="deg-not uyari">' + esc(mu) + '</div>';
-    if (m.plato && s.karar === 'artir') h += '<div class="deg-not">Miktar ' + m.artmayan + ' değerlendirmedir artmadı (plato). Süreyi artırmak iyi bir seçenek.</div>';
-    else if (m.plato) h += '<div class="deg-not">Miktar ' + m.artmayan + ' değerlendirmedir artmadı (plato). Süre hedefini tutturabildiğin hafta süreyi artırmayı düşün.</div>';
-    if (d.ikisi && a.tekSeferde && d.onerilen === 'sure' && t.yeniMiktar === m.hedef) {
-      h += '<div class="deg-not">Miktar da artabilir (saatte ' + m.oneri + '). Bir seferde tek şey için bu hafta süre önerildi. <button class="bag-btn" data-eylem="deg-ikisi" data-ne="miktar">Miktarı da artır</button></div>';
-    }
-    if (d.onerilen === 'in' && m.karar === 'artir') h += '<div class="deg-not">Süre inerken miktarı artırmak yükü büyütür; bu hafta aynı tutman önerilir.</div>';
-    h += '</div>';
-
-    // Başarı
-    const by = b.yuzde == null ? null : Math.round(b.yuzde);
-    let bc;
-    if (by == null) bc = 'Bu hafta çalıştığın kartlar sınanmadı. Kartı açıp Sına\'ya dokun ya da sonucu yaz.';
-    else if (by < a.basari.alt) bc = 'Bandın (%' + a.basari.alt + '–' + a.basari.ust + ') altında. Konuyu tekrar etmek ya da süreyi artırmak iyi gelir.';
-    else if (by > a.basari.ust) bc = 'Bandın üstünde: sorular kolay olabilir.';
-    else bc = 'Bantta (%' + a.basari.alt + '–' + a.basari.ust + '): öğrenme için iyi bir zorluk.';
-    h += '<div class="deg-bolum"><h3>' + IKON.hedef.replace('<svg', '<svg width="20" height="20"') + 'Başarı<span class="rozet' + (by != null && by >= a.basari.alt && by <= a.basari.ust ? ' iyi' : '') + '">' + (by == null ? '—' : '%' + by) + '</span></h3>' +
-      '<p>' + esc(bc) + '</p>' + (b.kayit ? '<p class="ikincil">' + b.kayit + ' kartın ilk sınaması: ' + b.dogru + '/' + b.toplam + ' doğru.</p>' : '') + '</div>';
-    if (d.ikisi && a.tekSeferde) h += '<p class="form-not">Süre ve miktar aynı hafta artabiliyor; bir seferde tek şeyi artırmak için yalnızca biri önerildi.</p>';
-    return {
-      baslik: 'Haftalık değerlendirme',
-      govde: h,
-      alt: '<button class="btn birincil" data-eylem="deg-uygula">Yeni haftaya başla</button>',
+  /** al(dönem) sayıyı verir (yoksa null); toplanan=true ise geçen haftanın günlük ortalaması da gösterilir. */
+  function karsilastirma(s, al, yaz, toplanan) {
+    const var_ = d => s.ilkGun != null && d.son >= s.ilkGun;
+    const satir = (ad, simdi, once, onceAd, veriVar) => {
+      const olcum = toplanan || (simdi != null && once != null);
+      return '<div class="ist-sira"><span>' + ad + '</span><b>' + (simdi == null ? '—' : esc(yaz(simdi))) + '</b>' +
+        '<small>' + onceAd + ': ' + (!veriVar || once == null ? '—' : esc(yaz(once))) + '</small>' +
+        farkYazisi(simdi || 0, once || 0, yaz, veriVar && olcum) + '</div>';
     };
+    const iki = (ad, x, y, onceAd) => satir(ad, al(s[x]), al(s[y]), onceAd, var_(s[y]));
+    let h = iki('Bugün', 'bugun', 'dun', 'Dün');
+    if (toplanan) h += satir('Bugün (geçen haftaya göre)', al(s.bugun), s.ortGun ? al(s.gecenHafta) / s.ortGun : null, 'Geçen hafta günlük ort.', s.ortGun > 0);
+    h += iki('Bu hafta', 'buHafta', 'gecenHafta', 'Geçen hafta');
+    h += iki('Bu hafta (aynı güne kadar)', 'buHafta', 'gecenHaftaAyni', 'Geçen hafta aynı gün');
+    h += iki('Bu ay', 'buAy', 'gecenAy', 'Geçen ay');
+    h += iki('Bu ay (aynı güne kadar)', 'buAy', 'gecenAyAyni', 'Geçen ay aynı gün');
+    return h;
   }
 
-  function degerlendirmeUygula() {
-    const t = ustTabaka();
-    const g = bugun();
-    const d = C.haftaDegerlendir(veri, g);
-    if (!d.hazir) { tabakaKapat(); return; }
-    C.degerlendirmeyiUygula(veri, g, d, t.yeniSure, t.yeniMiktar);
-    kaydet();
-    tabakaKapat();
-    tost('Yeni hafta başladı: günde ' + C.dkYazisi(veri.hedef.sureDk, true) + ', saatte ' + veri.hedef.miktar + ' ' + veri.ayar.miktar.birim + '.');
+  function cubuklar(baslik, liste, etiket) {
+    const enCok = Math.max(1, ...liste.map(x => x.sn));
+    return '<div class="deg-bolum"><h3>' + baslik + '</h3><div class="ist-cubuk">' + liste.map(x =>
+      '<div title="' + esc(C.tarihYazisi(x.bas) + ': ' + C.sureYazisi(x.sn)) + '"><small>' + (x.sn ? gunSuresiYazisi(x.sn).replace(' dk', '').replace(' sa', 's') : '') + '</small>' +
+      '<i style="height:' + Math.max(3, Math.round((x.sn / enCok) * 64)) + 'px"></i><span>' + etiket(x) + '</span></div>').join('') + '</div></div>';
+  }
+
+  function istatistikSayfasi(t) {
+    if (t.dersId && !dersBul(t.dersId)) t.dersId = null;
+    const s = C.istatistik(veri, bugun(), t.dersId);
+    const birimAdi = {};
+    for (const k of veri.kayitlar) if (k.birim) birimAdi[C.normal(k.birim)] = k.birim;
+    const tumu = [s.buAy, s.gecenAy, ...s.haftalar];
+    const bl = Object.keys(birimAdi).filter(b => tumu.some(d => d.miktar[b]));
+    let h = '<div class="cipler ist-cipler">' + [{ id: '', ad: 'Bütün dersler' }, ...siraliDersler()].map(d =>
+      '<button class="cip" data-eylem="ist-ders" data-id="' + esc(d.id) + '" aria-pressed="' + (d.id === (t.dersId || '')) + '"><span>' + esc(d.ad) + '</span></button>').join('') + '</div>';
+    h += '<div class="deg-bolum"><h3>Çalışma süresi</h3>' + karsilastirma(s, d => d.sn, v => C.sureYazisi(v, true), true) + '</div>';
+    h += cubuklar('Son 14 gün (dakika)', s.gunler, x => String(C.gunTarihi(x.bas).getDate()));
+    h += cubuklar('Son 8 hafta', s.haftalar, x => C.gunTarihi(x.bas).getDate() + '/' + (C.gunTarihi(x.bas).getMonth() + 1));
+    if (!bl.length) h += '<div class="deg-bolum"><h3>Miktar</h3><p class="ikincil">Henüz miktar yazılmadı.</p></div>';
+    for (const b of bl) {
+      const ad = birimAdi[b];
+      h += '<div class="deg-bolum"><h3>Miktar: ' + esc(ad) + '</h3>' + karsilastirma(s, d => d.miktar[b] || 0, v => C.ondalik(v, 1) + ' ' + ad, true) + '</div>';
+      h += '<div class="deg-bolum"><h3>Verim: saatte ' + esc(ad) + '</h3>' + karsilastirma(s, d => (d.hiz[b] != null ? d.hiz[b] : null), v => C.ondalik(v, 1), false) + '</div>';
+    }
+    h += '<div class="deg-bolum"><h3>Verim: sınama başarısı</h3>' + karsilastirma(s, d => (d.basari != null ? Math.round(d.basari) : null), v => Math.round(v) + ' puan', false) + '</div>';
+    if (!t.dersId && veri.dersler.length) {
+      h += '<div class="deg-bolum"><h3>Derslere göre (bu hafta)</h3>' + siraliDersler().map(d => {
+        const x = C.istatistik(veri, bugun(), d.id);
+        const m = Object.keys(x.buHafta.miktar).map(b => C.ondalik(x.buHafta.miktar[b], 1) + ' ' + birimAdi[b]).join(', ');
+        return '<button class="ders-sira" data-eylem="ist-ders" data-id="' + esc(d.id) + '"><span class="ders-harf">' + harf(d.ad) + '</span><span class="metin"><b>' + esc(d.ad) + '</b><small>' +
+          esc(C.sureYazisi(x.buHafta.sn, true) + (m ? ' · ' + m : '')) + ' · ' + farkYazisi(x.buHafta.sn, x.gecenHafta.sn, v => C.sureYazisi(v, true), x.ilkGun != null && x.gecenHafta.son >= x.ilkGun).replace(/<\/?em[^>]*>/g, '') + '</small></span>' + IKON.ileri + '</button>';
+      }).join('') + '</div>';
+    }
+    return { baslik: 'İstatistikler', govde: h };
   }
 
   // ── Nasıl çalışır ──
@@ -898,34 +793,21 @@
     const a = veri.ayar;
     const kaynak = (yazi, doi) => '<li class="kaynak">' + yazi + ' <a href="https://doi.org/' + doi + '">doi.org/' + doi + '</a></li>';
     const h = '<div class="metin-sayfa">' +
-      '<p>Ders Verimi üç şeyi ölçer: ne kadar süre çalıştığını, bu sürede ne kadar çalıştığını (sayfa, soru…) ve kendini sınadığında ne kadar başarılı olduğunu. Hedef üçünü birlikte, yavaş yavaş artırmak.</p>' +
-      '<h3>Süre hedefi</h3><ul>' +
-      '<li>Günlük hedef ' + C.dkYazisi(a.sure.baslangicDk) + 'yla başlar. Bir anda büyük yük binince birkaç gün sonra sistem çöker; süre basamak basamak artar.</li>' +
-      '<li>7 günde bir değerlendirme gelir: hedef en az ' + a.sure.artirGun + ' gün tamamlandıysa artırmak önerilir (' + C.dkYazisi(a.sure.esikDk) + 'ya kadar +' + a.sure.artisAltDk + ' dk, sonra +' + a.sure.artisUstDk + ' dk). ' +
-      (a.sure.inGun + 1) + '–' + (a.sure.artirGun - 1) + ' gün tamamlandıysa aynı kalınır, en çok ' + a.sure.inGun + ' gün tamamlandıysa bir basamak inilir.</li>' +
-      '<li>Bir günün süresi o günkü bütün çalışmaların toplamıdır' + (a.sure.sinamaSayilsin ? ' (sınamalar dahil)' : '') + '. Molalar sayılmaz.</li>' +
-      '<li>Her çalışmadan sonra "Kolay / Orta / Zor" seçebilirsin. Tamamlanan günlerde "zor" çoğunluktaysa süre artmaz.</li>' +
-      '<li>Değeri sen de yazabilirsin. Yazdığın süre o hafta gerçekten ulaştığın süreyi aşarsa uygulama uyarır ama engellemez.</li></ul>' +
-      '<h3>Miktar hedefi</h3><ul>' +
-      '<li>Saatlik miktar: "' + esc(a.miktar.birim) + '" birimiyle yazdığın miktarın çalışma saatine oranı (ör. 10 dakikada 6 soru = saatte 36 soru).</li>' +
-      '<li>Hedef 7 günün en az ' + a.miktar.artirGun + '\'inde tuttuysa ve ilk sınamaların başarısı en az %' + a.basari.alt + ' ise %' + a.miktar.artisYuzde + ' artırmak önerilir. Başarı bunun altındaysa ya da ölçülmediyse miktar artmaz.</li>' +
-      '<li>Miktar ölçüldüğü hâlde ' + a.miktar.platoHafta + ' değerlendirme üst üste artmazsa (plato) süreyi artırmak önerilir.</li>' +
-      '<li>Sayfa ya da soru sayısı tek başına yanıltabilir; hızlı ama yüzeysel çalışınca da artar. Bu yüzden başarıyla birlikte okunur.</li></ul>' +
-      '<h3>Başarı ve kartın özü</h3><ul>' +
-      '<li>Başarı: sınamada doğru / toplam. Öğrenme için uygun zorluğun yaklaşık %85 doğru olduğunu gösteren bir çalışma var; bu yüzden bant %' + a.basari.alt + '–' + a.basari.ust + '.</li>' +
-      '<li>Kartın özü: ilk sınamaya göre "1 saatlik çalışmada 28 doğru". Aynı kartı günler sonra yeniden sınamak kalıcılığı gösterir.</li></ul>' +
-      '<h3>Bir seferde tek şey</h3><ul><li>Süre ve miktar aynı hafta artabiliyorsa yalnızca biri önerilir (sırayla). Böylece sonuç değişince hangisinin etkilediğini görürsün. Süre inerken miktar artırılmaz.</li></ul>' +
-      '<h3>Bilmen gerekenler</h3><ul><li>Haftada kaç dakika artırmak gerektiğini doğrudan sınayan bir çalışma yok. Buradaki sayılar aşağıdaki çalışmalardan çıkarılmış başlangıç önerileridir; kendi verine göre Ayarlar\'dan değiştirebilirsin.</li></ul>' +
+      '<p>Ders Verimi üç şeyi ölçer: ne kadar süre çalıştığını, bu sürede ne kadar çalıştığını (sayfa, soru…) ve kendini sınadığında ne kadar başarılı olduğunu. Hedef sayı yoktur; artışı karşılaştırarak izlersin.</p>' +
+      '<h3>Karşılaştırmalar</h3><ul>' +
+      '<li>Hafta Pazartesi başlar. "Bu hafta" ve "Bu ay" henüz bitmediği için "aynı güne kadar" satırı daha adil karşılaştırmadır.</li>' +
+      '<li>Geçen haftanın günlük ortalaması: geçen haftanın toplamı 7\'ye bölünür; kayda o hafta içinde başladıysan başladığın günden sayılır.</li>' +
+      '<li>Bir günün süresi o günkü çalışmaların toplamıdır' + (a.sure.sinamaSayilsin ? ' (sınamalar dahil)' : '') + '. Molalar sayılmaz.</li></ul>' +
+      '<h3>Verim</h3><ul>' +
+      '<li>Saatte miktar: yazdığın miktarın çalışma saatine oranı. Farklı birimler (soru, sayfa) toplanmaz.</li>' +
+      '<li>Sınama başarısı: o dönemde çalışılan kartların ilk sınamasında doğru / toplam.</li>' +
+      '<li>Miktar tek başına yanıltabilir; başarıyla birlikte oku.</li></ul>' +
       '<h3>Kaynaklar</h3><ul>' +
-      kaynak('Lally ve ark. (2010): alışkanlık ortalama 66 günde oturuyor (kişiye göre 18–254 gün); bir gün kaçırmak süreci bozmuyor.', '10.1002/ejsp.674') +
       kaynak('Harkin ve ark. (2016): ilerlemeyi izlemek ve yazıya geçirmek hedefe ulaşmayı kolaylaştırıyor.', '10.1037/bul0000025') +
-      kaynak('Gollwitzer ve Sheeran (2006): "şu olunca şunu yaparım" planları başlamayı kolaylaştırıyor.', '10.1016/S0065-2601(06)38002-1') +
-      kaynak('Ericsson ve ark. (1993): tam odaklı çalışmada günde 4 saati aşan sürelerde ek fayda neredeyse yok; dayanıklılık zamanla artıyor.', '10.1037/0033-295X.100.3.363') +
       kaynak('Ariga ve Lleras (2011): kısa molalar uzun işlerde dikkati koruyor.', '10.1016/j.cognition.2010.12.007') +
       kaynak('Roediger ve Karpicke (2006): kendini sınamak, tekrar okumaktan daha kalıcı öğretiyor.', '10.1111/j.1467-9280.2006.01693.x') +
       kaynak('Dunlosky ve ark. (2013): en güçlü kanıtlı yöntemler kendini sınamak ve çalışmayı zamana yaymak.', '10.1177/1529100612453266') +
       kaynak('Cepeda ve ark. (2006): aralıklı tekrar, toplu tekrardan daha kalıcı.', '10.1037/0033-2909.132.3.354') +
-      kaynak('Wilson ve ark. (2019): öğrenme için uygun doğruluk yaklaşık %85 (modellerde; derste doğrudan sınanmadı).', '10.1038/s41467-019-12552-4') +
       kaynak('Rayner ve ark. (2016): hızlı okuma anlamayı düşürüyor; okuma hızını asıl artıran konu bilgisi.', '10.1177/1529100615623267') +
       '</ul></div>';
     return { baslik: 'Nasıl çalışır?', govde: h };
@@ -943,7 +825,6 @@
     } else {
       o = { tur: 'calisma', baslangic: simdi, molalar: [], dersId: hazirlik ? hazirlik.dersId || null : null, konu: '', kayitId: null, hedefUyarildi: false };
     }
-    if (bugunSayilanSn() >= veri.hedef.sureDk * 60 || (o.tur === 'sinama' && !veri.ayar.sure.sinamaSayilsin)) o.hedefUyarildi = true;
     veri.oturum = o;
     hazirlik = null;
     kaydet();
@@ -954,10 +835,10 @@
   function karanlikAc() {
     const k = $('#karanlik');
     k.innerHTML = '<div class="k-ust"><span class="k-tur" id="kTur"></span><span class="k-ders" id="kDers"></span></div>' +
-      '<div class="k-orta"><div class="k-sayac" id="kSayac">00:00</div><div class="k-alt" id="kAlt"></div><div class="k-hedef" id="kHedef" hidden>Günlük hedef tamam · istersen devam et</div></div>' +
+      '<div class="k-orta"><div class="k-sayac" id="kSayac">00:00</div><div class="k-alt" id="kAlt"></div><div class="k-hedef" id="kHedef" hidden>Dünü geçtin · istersen devam et</div></div>' +
       '<div class="k-dugmeler"><button class="k-btn" id="kMola" data-eylem="mola"><span>Mola</span></button>' +
       '<button class="k-btn bitir" id="kBitir" aria-label="Bitirmek için basılı tut"><span class="dolum"></span><span>Bitir · basılı tut</span></button></div>' +
-      '<div class="k-ipucu" id="kIpucu">Saati görmek için ekrana dokun</div>';
+      '<div class="k-ipucu" id="kIpucu">Ekrana dokunursan yazılar parlar</div>';
     k.hidden = false;
     const o = veri.oturum;
     tabanSn = o ? C.sayilanSn(C.gunToplamlari(veri.kayitlar)[C.gunAnahtari(new Date(o.baslangic))], veri.ayar) : 0;
@@ -1001,17 +882,10 @@
     $('#kSayac').textContent = C.sayacYazisi(mola ? C.molaSuresi(o, simdi) : calisma);
     const sayilir = o.tur === 'calisma' || veri.ayar.sure.sinamaSayilsin;
     const toplamSn = tabanSn + (sayilir ? calisma / 1000 : 0);
-    const hedefSn = veri.hedef.sureDk * 60;
-    $('#kAlt').textContent = mola ? 'Çalışma ' + C.sayacYazisi(calisma) + ' · durdu' : 'Bugün ' + Math.floor(toplamSn / 60) + ' / ' + veri.hedef.sureDk + ' dk';
+    const dunSn = gunSayilanSn(C.gunKaydir(C.gunAnahtari(new Date(o.baslangic)), -1));
+    $('#kAlt').textContent = mola ? 'Çalışma ' + C.sayacYazisi(calisma) + ' · durdu' : 'Bugün ' + Math.floor(toplamSn / 60) + ' dk · dün ' + Math.round(dunSn / 60) + ' dk';
     $('#kMola').innerHTML = '<span>' + (mola ? 'Devam et' : 'Mola') + '</span>';
-    const tamam = sayilir && toplamSn >= hedefSn;
-    $('#kHedef').hidden = !tamam || mola;
-    if (tamam && !o.hedefUyarildi) {
-      o.hedefUyarildi = true;
-      kaydet();
-      if (veri.ayar.sure.hedefTitret) titret('0,220,140,220');
-      parlat(6000);
-    }
+    $('#kHedef').hidden = !(dunSn > 0 && toplamSn > dunSn) || mola;
   }
 
   function parlat(ms) {
@@ -1023,7 +897,7 @@
     parlaZaman = setTimeout(() => {
       k.classList.remove('parla');
       const i = $('#kIpucu');
-      if (i && i.dataset.kalici !== '1') i.textContent = 'Saati görmek için ekrana dokun';
+      if (i && i.dataset.kalici !== '1') i.textContent = 'Ekrana dokunursan yazılar parlar';
     }, ms || 4000);
   }
 
@@ -1192,42 +1066,6 @@
   }
 
   // ───────────── Ayar değişiklikleri ─────────────
-  function ayarDegistir(yol, deger) {
-    const a = veri.ayar;
-    C.ayarYaz(a, yol, C.sinirla(yol, deger));
-    if (yol === 'sure.artirGun' && a.sure.inGun >= a.sure.artirGun) a.sure.inGun = Math.max(0, a.sure.artirGun - 1);
-    if (yol === 'sure.inGun' && a.sure.inGun >= a.sure.artirGun) a.sure.inGun = Math.max(0, a.sure.artirGun - 1);
-    if (yol === 'basari.alt' && a.basari.ust < a.basari.alt) a.basari.ust = a.basari.alt;
-    if (yol === 'basari.ust' && a.basari.ust < a.basari.alt) a.basari.alt = a.basari.ust;
-    kaydet();
-    cizAyarlar();
-  }
-  function hedefSayisiniDegistir(ne, deger) {
-    deger = Math.max(1, Math.min(ne === 'sureDk' ? 1440 : 100000, Math.round(deger)));
-    if (deger === veri.hedef[ne]) return;
-    const yeni = {};
-    yeni[ne] = deger;
-    C.hedefDegistir(veri, bugun(), yeni);
-    kaydet();
-    cizAyarlar();
-    tost(ne === 'sureDk' ? 'Günlük hedef ' + C.dkYazisi(deger) + '. Hafta bugünden başladı.' : 'Saatlik hedef ' + deger + ' ' + veri.ayar.miktar.birim + '. Hafta bugünden başladı.');
-  }
-  function birimDegistir(b) {
-    b = String(b || '').trim().slice(0, 30);
-    if (!b || C.birimAyni(b, veri.ayar.miktar.birim)) { cizAyarlar(); return; }
-    C.hedefDegistir(veri, bugun(), { birim: b });
-    kaydet();
-    cizAyarlar();
-    tost('Miktar birimi: ' + b + '. Hafta bugünden başladı.');
-  }
-  async function sayiYazdir(baslik, deger, birim) {
-    const v = await diyalog({ baslik, girdi: { deger, inputmode: 'numeric', uzunluk: 6 }, metin: birim ? esc('Birim: ' + birim) : '', tamam: 'Tamam' });
-    if (v == null) return null;
-    const n = sayiOku(v);
-    if (n == null || Number.isNaN(n) || n <= 0) { tost('Sıfırdan büyük bir sayı yaz.'); return null; }
-    return n;
-  }
-
   // ───────────── Olaylar ─────────────
   async function eylem(ad, el) {
     switch (ad) {
@@ -1244,7 +1082,8 @@
         if (hazirlik && hazirlik.tur === 'sinama') tabakaAc({ tur: 'sinamaForm', kayitId: hazirlik.kayitId, sinamaId: null, yeni: true });
         else tabakaAc({ tur: 'form', kayitId: null, yeni: true, dersId: hazirlik ? hazirlik.dersId : null });
         break;
-      case 'degerlendirme-ac': tabakaAc({ tur: 'degerlendirme' }); break;
+      case 'istatistik': tabakaAc({ tur: 'istatistik', dersId: null }); break;
+      case 'ist-ders': { const t = ustTabaka(); t.dersId = el.dataset.id || null; cizTabaka(); $('#tabaka .t-govde').scrollTop = 0; break; }
       case 'tabaka-kapat': tabakaKapat(); break;
       case 'tost-eylem': { const f = tostEylem; tostGizle(); if (f) f(); break; }
 
@@ -1337,33 +1176,6 @@
         break;
       }
 
-      // Değerlendirme
-      case 'deg': {
-        const t = ustTabaka();
-        const f = Number(el.dataset.fark);
-        if (el.dataset.yol === 'sure') t.yeniSure = C.besliAdim(t.yeniSure, f);
-        else t.yeniMiktar = Math.max(1, t.yeniMiktar + f);
-        cizTabaka();
-        break;
-      }
-      case 'deg-yaz': {
-        const t = ustTabaka();
-        const sure = el.dataset.yol === 'sure';
-        const n = await sayiYazdir(sure ? 'Yeni günlük hedef (dakika)' : 'Yeni saatlik hedef', sure ? t.yeniSure : t.yeniMiktar, sure ? 'dakika' : veri.ayar.miktar.birim);
-        if (n == null || ustTabaka() !== t) break;
-        if (sure) t.yeniSure = Math.min(1440, Math.round(n)); else t.yeniMiktar = Math.min(100000, Math.round(n));
-        cizTabaka();
-        break;
-      }
-      case 'deg-ikisi': {
-        const t = ustTabaka();
-        const d = C.haftaDegerlendir(veri, bugun());
-        if (el.dataset.ne === 'sure') t.yeniSure = d.sure.oneriDk; else t.yeniMiktar = d.miktar.oneri;
-        cizTabaka();
-        break;
-      }
-      case 'deg-uygula': degerlendirmeUygula(); break;
-
       // Takvim
       case 'ay': {
         const d = new Date(takvimAy.yil, takvimAy.ay + Number(el.dataset.fark), 1);
@@ -1374,36 +1186,6 @@
       case 'gun-sec': takvimGun = el.dataset.gun; cizTakvim(); break;
 
       // Ayarlar
-      case 'ayar': {
-        const yol = el.dataset.yol;
-        const s = C.AYAR_SINIRLARI[yol];
-        const adim = (SURE_AYARLARI.concat(MIKTAR_AYARLARI, BASARI_AYARLARI).find(x => x.yol === yol) || {}).adim || 1;
-        const v = C.ayarOku(veri.ayar, yol) + Number(el.dataset.fark) * adim;
-        ayarDegistir(yol, Math.min(s[1], Math.max(s[0], v)));
-        break;
-      }
-      case 'ayar-yaz': {
-        const yol = el.dataset.yol;
-        const t = SURE_AYARLARI.concat(MIKTAR_AYARLARI, BASARI_AYARLARI).find(x => x.yol === yol);
-        const n = await sayiYazdir(t.ad, C.ayarOku(veri.ayar, yol), t.birim === '%' ? 'yüzde' : t.birim);
-        if (n != null) ayarDegistir(yol, n);
-        break;
-      }
-      case 'hedef': {
-        const ne = el.dataset.yol;
-        const f = Number(el.dataset.fark);
-        const v = veri.hedef[ne];
-        if (ne === 'sureDk') hedefSayisiniDegistir(ne, C.besliAdim(v, f));
-        else hedefSayisiniDegistir(ne, v + f);
-        break;
-      }
-      case 'hedef-yaz': {
-        const ne = el.dataset.yol;
-        const n = await sayiYazdir(ne === 'sureDk' ? 'Günlük hedef (dakika)' : 'Saatlik hedef', veri.hedef[ne], ne === 'sureDk' ? 'dakika' : veri.ayar.miktar.birim);
-        if (n != null) hedefSayisiniDegistir(ne, n);
-        break;
-      }
-      case 'ayar-birim-cip': birimDegistir(el.dataset.deger); break;
       case 'tema':
         veri.ayar.tema = el.dataset.deger;
         kaydet();
@@ -1415,7 +1197,7 @@
       case 'yedek-paylas': yedegiPaylas(); break;
       case 'yedek-yukle': yedektenYukle(); break;
       case 'hepsini-sil': {
-        const ok = await diyalog({ baslik: 'Bütün kayıtlar silinsin mi?', metin: 'Dersler, kartlar ve değerlendirmeler silinir; hedefler başlangıca döner. Ayarlar kalır. Bu geri alınamaz.', tamam: 'Hepsini sil', tehlike: true });
+        const ok = await diyalog({ baslik: 'Bütün kayıtlar silinsin mi?', metin: 'Dersler ve kartlar silinir. Ayarlar kalır. Bu geri alınamaz.', tamam: 'Hepsini sil', tehlike: true });
         if (!ok) break;
         veri = C.bosVeri(bugun(), veri.ayar);
         kaydet();
@@ -1463,7 +1245,6 @@
       kaydet();
       return;
     }
-    if (el.id === 'ayar-birim') birimDegistir(el.value);
   });
   // Bitir: basılı tutunca durur
   document.addEventListener('pointerdown', e => {
@@ -1534,7 +1315,7 @@
     } else if (k === 'mola') molaDegistir();
     else if (k === 'bitir') oturumBitir();
     else if (k === 'kart') { const s = siraliKayitlar(veri.kayitlar)[0]; tabakalariKapat(); if (s) kartAc(s.id); }
-    else if (k === 'degerlendirme') { tabakalariKapat(); if (degerlendirmeHazir()) tabakaAc({ tur: 'degerlendirme' }); }
+    else if (k === 'istatistik') { tabakalariKapat(); tabakaAc({ tur: 'istatistik', dersId: null }); }
     else if (k === 'kapat') { tabakalariKapat(); if (diyalogCoz) diyalogCoz(false); ciz(); }
   };
 

@@ -231,6 +231,25 @@ dene('dersin özeti: süre, başarı, saatte doğru', () => {
   assert.strictEqual(o.saatlikDogru, 20);
 });
 
+dene('istatistik: dün, geçen hafta ortalaması, ay ve ders ayrımı', () => {
+  const v = C.bosVeri('2026-12-19');
+  const k = (gun, dk, dersId, miktar) => ({ id: gun + dersId, dersId, gun, sureSn: dk * 60, miktar, birim: 'soru', sinamalar: [] });
+  v.kayitlar = [k('2026-11-10', 30, 'a', 5), k('2026-12-07', 70, 'a', 20), k('2026-12-13', 70, 'b', 10), k('2026-12-18', 20, 'a', 4), k('2026-12-19', 45, 'a', 15)];
+  const s = C.istatistik(v, '2026-12-19', null);
+  assert.strictEqual(s.bugun.sn, 45 * 60);
+  assert.strictEqual(s.dun.sn, 20 * 60);
+  assert.strictEqual(s.gecenHafta.sn, 140 * 60);
+  assert.strictEqual(s.ortGun, 7);
+  assert.strictEqual(s.buHafta.sn, 65 * 60);
+  assert.strictEqual(s.buAy.sn, 205 * 60);
+  assert.strictEqual(s.gecenAy.sn, 30 * 60);
+  assert.strictEqual(s.buHafta.miktar.soru, 19);
+  assert.strictEqual(s.bugun.hiz.soru, 20);
+  assert.strictEqual(C.istatistik(v, '2026-12-19', 'b').gecenHafta.sn, 70 * 60);
+  assert.deepStrictEqual(C.fark(45, 20), { fark: 25, yuzde: 125 });
+  assert.strictEqual(C.fark(5, 0).yuzde, null);
+});
+
 console.log('Süre hedefi');
 dene('artış: 30 dakikaya kadar +5 (eşiği geçmez), sonra +10', () => {
   const a = C.ayarDuzelt();

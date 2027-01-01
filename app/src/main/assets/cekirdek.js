@@ -621,6 +621,77 @@
     else veri.hedefGecmis.push(kayit);
   }
 
+  // ───────────── İstatistik ─────────────
+
+  function ayKaydir(g, n) { const d = gunTarihi(g); return gunAnahtari(new Date(d.getFullYear(), d.getMonth() + n, 1)); }
+
+  /** [bas, son] günleri arasındaki toplamlar. miktar ve hiz birime göre ayrıdır; başarı kartların ilk sınamasından. */
+  function donem(kayitlar, ayar, bas, son) {
+    const r = { bas, son, sn: 0, miktar: {}, hiz: {}, dogru: 0, toplam: 0, basari: null };
+    const olculen = {};
+    for (const k of kayitlar) {
+      if (k.gun >= bas && k.gun <= son) {
+        r.sn += k.sureSn || 0;
+        const b = normal(k.birim);
+        if (k.miktar > 0 && b) {
+          r.miktar[b] = (r.miktar[b] || 0) + k.miktar;
+          if (k.sureSn >= 60) {
+            const o = olculen[b] || (olculen[b] = { m: 0, sn: 0 });
+            o.m += k.miktar;
+            o.sn += k.sureSn;
+          }
+        }
+        const ilk = ilkSinama(k);
+        if (ilk) { r.dogru += ilk.dogru; r.toplam += ilk.toplam; }
+      }
+      if (ayar.sure.sinamaSayilsin) for (const x of k.sinamalar || []) if (x.gun >= bas && x.gun <= son) r.sn += x.sureSn || 0;
+    }
+    for (const b of Object.keys(olculen)) r.hiz[b] = olculen[b].m / (olculen[b].sn / 3600);
+    r.basari = r.toplam > 0 ? (100 * r.dogru) / r.toplam : null;
+    return r;
+  }
+
+  /**
+   * Karşılaştırmalar. Hafta Pazartesi başlar. dersId verilirse yalnızca o ders.
+   * ortGun: geçen haftanın ortalaması için bölen (kayıtlar geçen hafta içinde başladıysa ilk kayıttan sonraki günler).
+   */
+  function istatistik(veri, bugun, dersId) {
+    const a = veri.ayar;
+    const liste = dersId ? veri.kayitlar.filter(k => k.dersId === dersId) : veri.kayitlar;
+    const d = (bas, son) => donem(liste, a, bas, son);
+    const ilkGun = veri.kayitlar.reduce((x, k) => (!x || k.gun < x ? k.gun : x), null);
+    const hBas = gunKaydir(bugun, -haftaGunu(bugun));
+    const ghBas = gunKaydir(hBas, -7), ghSon = gunKaydir(hBas, -1);
+    const ayBas = bugun.slice(0, 8) + '01';
+    const gaBas = ayKaydir(bugun, -1), gaSon = gunKaydir(ayBas, -1);
+    let gaAyni = gunKaydir(gaBas, gunFarki(ayBas, bugun));
+    if (gaAyni > gaSon) gaAyni = gaSon;
+    const ortBas = ilkGun && ilkGun > ghBas ? ilkGun : ghBas;
+    const ortGun = ilkGun && ilkGun <= ghSon ? gunFarki(ortBas, ghSon) + 1 : 0;
+
+    const gunler = [];
+    for (let i = 13; i >= 0; i--) { const g = gunKaydir(bugun, -i); gunler.push(d(g, g)); }
+    const haftalar = [];
+    for (let i = 7; i >= 0; i--) { const b = gunKaydir(hBas, -7 * i); haftalar.push(d(b, gunKaydir(b, 6))); }
+
+    return {
+      ilkGun, ortGun, gunler, haftalar,
+      bugun: d(bugun, bugun),
+      dun: d(gunKaydir(bugun, -1), gunKaydir(bugun, -1)),
+      buHafta: d(hBas, bugun),
+      gecenHafta: d(ghBas, ghSon),
+      gecenHaftaAyni: d(ghBas, gunKaydir(bugun, -7)),
+      buAy: d(ayBas, bugun),
+      gecenAy: d(gaBas, gaSon),
+      gecenAyAyni: d(gaBas, gaAyni),
+    };
+  }
+
+  /** Fark ve yüzde; önceki sıfırsa yüzde yoktur. */
+  function fark(simdi, once) {
+    return { fark: simdi - once, yuzde: once > 0 ? Math.round((100 * (simdi - once)) / once) : null };
+  }
+
   // ───────────── Takvim ─────────────
 
   /** Ayın ızgarası: Pazartesi başlar; ay dışındaki hücreler null. */
@@ -675,7 +746,7 @@
     gunToplamlari, sayilanSn, gununHedefi, siraliSinamalar, sonucluMu, ilkSinama, kayitOzeti, ozuYazisi, miktarYazisi, dersOzeti,
     sureArtisi, sureInisi, besliAdim, miktarArtisi, haftaHazirMi, haftaninGunu, ortanca, siradakiArtis, haftaGunleri, haftaBasarisi,
     haftaDegerlendir, ilkDegerler, sureUyarisi, miktarUyarisi, degerlendirmeyiUygula, hedefDegistir,
-    ayIzgarasi, ornekVeri,
+    ayIzgarasi, ornekVeri, donem, istatistik, fark,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = DV;
   else kok.DV = DV;

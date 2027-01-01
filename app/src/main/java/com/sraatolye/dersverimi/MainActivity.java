@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     /** Sayfadaki Gündüz ve Gece zemin renkleriyle aynı. */
     private static final int ZEMIN_GUNDUZ = 0xFFF3F5FA;
     private static final int ZEMIN_GECE = 0xFF070C1C;
-    private static final int SIYAH = 0xFF000000;
+    private static final int SIYAH = 0xFF171B22;
 
     private FrameLayout kok;
     private WebView web;

@@ -5,7 +5,7 @@ plugins {
 // Sürüm adı elle artırılır ve uygulamadaki "Yenilikler" listesinin en üstündeki sürümle (uygulama.js) ve README ile aynı olmalıdır.
 // Sürüm kodu GitHub'daki derleme sırasından gelir (-PsurumKodu=…): her yeni paket bir öncekinden büyük olur,
 // böylece telefondaki uygulama silinmeden güncellenir.
-def surumAdi = '1.0.0'
+def surumAdi = '1.1.0'
 def surumKodu = (project.findProperty('surumKodu') ?: '1').toString().toInteger()
 
 android {

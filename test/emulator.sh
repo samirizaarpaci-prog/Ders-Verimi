@@ -31,10 +31,10 @@ adb shell am start -W -n "$P/.MainActivity" > /dev/null 2>&1
 sleep 12
 resim 01-ilk-acilis
 
-# 2) Örnek verilerle sekmeler ve haftalık değerlendirme
+# 2) Örnek verilerle sekmeler ve istatistikler
 ac ornek 6
 resim 02-ders-ornek
-ac degerlendirme 4; resim 03-degerlendirme
+ac istatistik 4; resim 03-istatistik
 ac kapat 2
 ac sekme:kayitlar; resim 04-kayitlar
 ac kart; resim 05-kart
@@ -46,14 +46,14 @@ ac basla 8
 resim 08-karanlik
 pencere > ekran/pencere-karanlik.txt
 if grep -q "KEEP_SCREEN_ON" ekran/pencere-karanlik.txt; then yaz "Sayaçta ekran açık tutuluyor: evet"; else yaz "Sayaçta ekran açık tutuluyor: HAYIR"; hata=1; fi
-if grep -Eq "sbrt=0\.0[0-9]*" ekran/pencere-karanlik.txt; then yaz "Sayaçta parlaklık kısık: evet"; else yaz "Sayaçta parlaklık kısık: HAYIR"; hata=1; fi
+if grep -Eq "sbrt=0\.25" ekran/pencere-karanlik.txt; then yaz "Sayaçta parlaklık kısık: evet"; else yaz "Sayaçta parlaklık kısık: HAYIR"; hata=1; fi
 ac mola 3; resim 09-mola
 ac mola 5
 ac bitir 4
 resim 10-form
 pencere > ekran/pencere-sonra.txt
 if grep -q "KEEP_SCREEN_ON" ekran/pencere-sonra.txt; then yaz "Sayaç bitince ekran kendi ayarına döndü: HAYIR"; hata=1; else yaz "Sayaç bitince ekran kendi ayarına döndü: evet"; fi
-if grep -Eq "sbrt=0\.0" ekran/pencere-sonra.txt; then yaz "Sayaç bitince parlaklık geri geldi: HAYIR"; hata=1; else yaz "Sayaç bitince parlaklık geri geldi: evet"; fi
+if grep -Eq "sbrt=0\.25" ekran/pencere-sonra.txt; then yaz "Sayaç bitince parlaklık geri geldi: HAYIR"; hata=1; else yaz "Sayaç bitince parlaklık geri geldi: evet"; fi
 ac kapat 2
 
 # 4) Gece görünümü
